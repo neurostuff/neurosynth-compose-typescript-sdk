@@ -223,11 +223,11 @@ export interface MetaAnalysisJobListMetadata {
 }
 export interface MetaAnalysisJobLog {
     /**
-     * Epoch timestamp returned by the compose runner.
+     * Epoch timestamp, in milliseconds, of the log event.
      */
-    'timestamp'?: number;
+    'timestamp'?: number | null;
     /**
-     * Log message emitted by the compose runner.
+     * The log event, as a JSON-encoded object: `message` is the event name (for example `workflow.start`), and the object may also carry `meta_analysis_id`, `result_url` and `error`. No other details of the runner\'s log line are returned. A log line that is only an event name is returned as that name.
      */
     'message'?: string;
 }
@@ -243,7 +243,7 @@ export interface MetaAnalysisJobRequest {
 }
 export interface MetaAnalysisJobResponse {
     /**
-     * Identifier returned by the compose runner service.
+     * Opaque identifier of the job, used to poll `/meta-analysis-jobs/{job_id}`. Treat it as an opaque string: its format is not part of the API.
      */
     'job_id'?: string;
     /**
@@ -251,45 +251,41 @@ export interface MetaAnalysisJobResponse {
      */
     'meta_analysis_id'?: string;
     /**
-     * Artifact key prefix for logs and outputs.
-     */
-    'artifact_prefix'?: string;
-    /**
-     * Latest known status reported by the compose runner.
+     * Latest known status of the job, such as SUBMITTED, RUNNING, SUCCEEDED, FAILED, TIMED_OUT or ABORTED.
      */
     'status'?: string;
     /**
-     * Convenience URL for polling job status.
+     * Path for polling this job\'s status.
      */
     'status_url'?: string | null;
     /**
-     * Deployment environment the job was submitted to.
-     */
-    'environment'?: string;
-    /**
-     * Indicates whether the upload step was skipped.
-     */
-    'no_upload'?: boolean;
-    /**
-     * Start time reported by the compose runner status endpoint.
+     * When the run started.
      */
     'start_time'?: string | null;
     /**
-     * Raw output payload returned by the compose runner.
+     * When the run stopped, once it has finished.
      */
-    'output'?: { [key: string]: any; } | null;
+    'stop_time'?: string | null;
     /**
-     * Aggregated log events returned by the compose runner.
+     * A message saying why the job did not succeed, when its status is FAILED, TIMED_OUT or ABORTED; null otherwise.
      */
-    'logs'?: Array<MetaAnalysisJobLog>;
+    'error'?: string | null;
     /**
-     * Timestamp when the job entry was cached.
+     * Log events of the run, reduced to their event names and the details listed in meta-analysis-job-log.
+     */
+    'logs'?: Array<MetaAnalysisJobLog> | null;
+    /**
+     * When the job was submitted.
      */
     'created_at'?: string | null;
     /**
-     * Timestamp when the job entry was last refreshed.
+     * When the job\'s status was last refreshed.
      */
     'updated_at'?: string | null;
+    /**
+     * Present and true when the latest status or logs could not be fetched and the last known state is returned instead.
+     */
+    'stale'?: boolean;
 }
 export interface MetaAnalysisList {
     'results'?: Array<MetaAnalysisReturn>;
@@ -1293,7 +1289,7 @@ export const ComposeApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * Retrieve the most recent status information and logs for a submitted job.
          * @summary Get status and logs for a meta-analysis job
-         * @param {string} jobId 
+         * @param {string} jobId The job\&#39;s opaque id, as returned in &#x60;job_id&#x60; when the job was submitted.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -3347,7 +3343,7 @@ export const ComposeApiFp = function(configuration?: Configuration) {
         /**
          * Retrieve the most recent status information and logs for a submitted job.
          * @summary Get status and logs for a meta-analysis job
-         * @param {string} jobId 
+         * @param {string} jobId The job\&#39;s opaque id, as returned in &#x60;job_id&#x60; when the job was submitted.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4041,7 +4037,7 @@ export const ComposeApiFactory = function (configuration?: Configuration, basePa
         /**
          * Retrieve the most recent status information and logs for a submitted job.
          * @summary Get status and logs for a meta-analysis job
-         * @param {string} jobId 
+         * @param {string} jobId The job\&#39;s opaque id, as returned in &#x60;job_id&#x60; when the job was submitted.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -4609,7 +4605,7 @@ export class ComposeApi extends BaseAPI {
     /**
      * Retrieve the most recent status information and logs for a submitted job.
      * @summary Get status and logs for a meta-analysis job
-     * @param {string} jobId 
+     * @param {string} jobId The job\&#39;s opaque id, as returned in &#x60;job_id&#x60; when the job was submitted.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */

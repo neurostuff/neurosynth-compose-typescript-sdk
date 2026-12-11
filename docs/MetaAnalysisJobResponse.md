@@ -5,18 +5,17 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**job_id** | **string** | Identifier returned by the compose runner service. | [optional] [default to undefined]
+**job_id** | **string** | Opaque identifier of the job, used to poll &#x60;/meta-analysis-jobs/{job_id}&#x60;. Treat it as an opaque string: its format is not part of the API. | [optional] [default to undefined]
 **meta_analysis_id** | **string** | Identifier of the meta-analysis that was submitted. | [optional] [default to undefined]
-**artifact_prefix** | **string** | Artifact key prefix for logs and outputs. | [optional] [default to undefined]
-**status** | **string** | Latest known status reported by the compose runner. | [optional] [default to undefined]
-**status_url** | **string** | Convenience URL for polling job status. | [optional] [default to undefined]
-**environment** | **string** | Deployment environment the job was submitted to. | [optional] [default to undefined]
-**no_upload** | **boolean** | Indicates whether the upload step was skipped. | [optional] [default to undefined]
-**start_time** | **string** | Start time reported by the compose runner status endpoint. | [optional] [default to undefined]
-**output** | **{ [key: string]: any; }** | Raw output payload returned by the compose runner. | [optional] [default to undefined]
-**logs** | [**Array&lt;MetaAnalysisJobLog&gt;**](MetaAnalysisJobLog.md) | Aggregated log events returned by the compose runner. | [optional] [default to undefined]
-**created_at** | **string** | Timestamp when the job entry was cached. | [optional] [default to undefined]
-**updated_at** | **string** | Timestamp when the job entry was last refreshed. | [optional] [default to undefined]
+**status** | **string** | Latest known status of the job, such as SUBMITTED, RUNNING, SUCCEEDED, FAILED, TIMED_OUT or ABORTED. | [optional] [default to undefined]
+**status_url** | **string** | Path for polling this job\&#39;s status. | [optional] [default to undefined]
+**start_time** | **string** | When the run started. | [optional] [default to undefined]
+**stop_time** | **string** | When the run stopped, once it has finished. | [optional] [default to undefined]
+**error** | **string** | A message saying why the job did not succeed, when its status is FAILED, TIMED_OUT or ABORTED; null otherwise. | [optional] [default to undefined]
+**logs** | [**Array&lt;MetaAnalysisJobLog&gt;**](MetaAnalysisJobLog.md) | Log events of the run, reduced to their event names and the details listed in meta-analysis-job-log. | [optional] [default to undefined]
+**created_at** | **string** | When the job was submitted. | [optional] [default to undefined]
+**updated_at** | **string** | When the job\&#39;s status was last refreshed. | [optional] [default to undefined]
+**stale** | **boolean** | Present and true when the latest status or logs could not be fetched and the last known state is returned instead. | [optional] [default to undefined]
 
 ## Example
 
@@ -26,16 +25,15 @@ import { MetaAnalysisJobResponse } from './api';
 const instance: MetaAnalysisJobResponse = {
     job_id,
     meta_analysis_id,
-    artifact_prefix,
     status,
     status_url,
-    environment,
-    no_upload,
     start_time,
-    output,
+    stop_time,
+    error,
     logs,
     created_at,
     updated_at,
+    stale,
 };
 ```
 

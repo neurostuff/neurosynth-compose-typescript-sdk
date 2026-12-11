@@ -361,7 +361,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ComposeApi(configuration);
 
-let jobId: string; // (default to undefined)
+let jobId: string; //The job\'s opaque id, as returned in `job_id` when the job was submitted. (default to undefined)
 
 const { status, data } = await apiInstance.metaAnalysisJobsJobIdGet(
     jobId
@@ -372,7 +372,7 @@ const { status, data } = await apiInstance.metaAnalysisJobsJobIdGet(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **jobId** | [**string**] |  | defaults to undefined|
+| **jobId** | [**string**] | The job\&#39;s opaque id, as returned in &#x60;job_id&#x60; when the job was submitted. | defaults to undefined|
 
 
 ### Return type
