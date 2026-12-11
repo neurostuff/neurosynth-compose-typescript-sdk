@@ -1068,10 +1068,11 @@ export const ComposeApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [description] search description field for a term
          * @param {string} [sort] Parameter to sort results on
          * @param {boolean} [desc] sort results by descending order (as opposed to ascending order)
+         * @param {string} [userId] user id you want to filter on
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        metaAnalysesGet: async (nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        metaAnalysesGet: async (nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, userId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/meta-analyses`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1122,6 +1123,10 @@ export const ComposeApiAxiosParamCreator = function (configuration?: Configurati
 
             if (desc !== undefined) {
                 localVarQueryParameter['desc'] = desc;
+            }
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json,application/problem+json';
@@ -3282,11 +3287,12 @@ export const ComposeApiFp = function(configuration?: Configuration) {
          * @param {string} [description] search description field for a term
          * @param {string} [sort] Parameter to sort results on
          * @param {boolean} [desc] sort results by descending order (as opposed to ascending order)
+         * @param {string} [userId] user id you want to filter on
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async metaAnalysesGet(nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MetaAnalysisList>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.metaAnalysesGet(nested, ids, page, pageSize, name, search, description, sort, desc, options);
+        async metaAnalysesGet(nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, userId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MetaAnalysisList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.metaAnalysesGet(nested, ids, page, pageSize, name, search, description, sort, desc, userId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ComposeApi.metaAnalysesGet']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -3991,11 +3997,12 @@ export const ComposeApiFactory = function (configuration?: Configuration, basePa
          * @param {string} [description] search description field for a term
          * @param {string} [sort] Parameter to sort results on
          * @param {boolean} [desc] sort results by descending order (as opposed to ascending order)
+         * @param {string} [userId] user id you want to filter on
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        metaAnalysesGet(nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, options?: RawAxiosRequestConfig): AxiosPromise<MetaAnalysisList> {
-            return localVarFp.metaAnalysesGet(nested, ids, page, pageSize, name, search, description, sort, desc, options).then((request) => request(axios, basePath));
+        metaAnalysesGet(nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, userId?: string, options?: RawAxiosRequestConfig): AxiosPromise<MetaAnalysisList> {
+            return localVarFp.metaAnalysesGet(nested, ids, page, pageSize, name, search, description, sort, desc, userId, options).then((request) => request(axios, basePath));
         },
         /**
          * get a meta-analysis (specification, annotation, and studyset)
@@ -4554,11 +4561,12 @@ export class ComposeApi extends BaseAPI {
      * @param {string} [description] search description field for a term
      * @param {string} [sort] Parameter to sort results on
      * @param {boolean} [desc] sort results by descending order (as opposed to ascending order)
+     * @param {string} [userId] user id you want to filter on
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public metaAnalysesGet(nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, options?: RawAxiosRequestConfig) {
-        return ComposeApiFp(this.configuration).metaAnalysesGet(nested, ids, page, pageSize, name, search, description, sort, desc, options).then((request) => request(this.axios, this.basePath));
+    public metaAnalysesGet(nested?: boolean, ids?: Array<string>, page?: number, pageSize?: number, name?: string, search?: string, description?: string, sort?: string, desc?: boolean, userId?: string, options?: RawAxiosRequestConfig) {
+        return ComposeApiFp(this.configuration).metaAnalysesGet(nested, ids, page, pageSize, name, search, description, sort, desc, userId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

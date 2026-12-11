@@ -78,6 +78,7 @@ let search: string; //search for entries that contain the substring (optional) (
 let description: string; //search description field for a term (optional) (default to undefined)
 let sort: string; //Parameter to sort results on (optional) (default to 'created_at')
 let desc: boolean; //sort results by descending order (as opposed to ascending order) (optional) (default to undefined)
+let userId: string; //user id you want to filter on (optional) (default to undefined)
 
 const { status, data } = await apiInstance.metaAnalysesGet(
     nested,
@@ -88,7 +89,8 @@ const { status, data } = await apiInstance.metaAnalysesGet(
     search,
     description,
     sort,
-    desc
+    desc,
+    userId
 );
 ```
 
@@ -105,6 +107,7 @@ const { status, data } = await apiInstance.metaAnalysesGet(
 | **description** | [**string**] | search description field for a term | (optional) defaults to undefined|
 | **sort** | [**string**] | Parameter to sort results on | (optional) defaults to 'created_at'|
 | **desc** | [**boolean**] | sort results by descending order (as opposed to ascending order) | (optional) defaults to undefined|
+| **userId** | [**string**] | user id you want to filter on | (optional) defaults to undefined|
 
 
 ### Return type
