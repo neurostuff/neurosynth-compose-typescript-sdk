@@ -4,6 +4,13 @@ api.ts
 base.ts
 common.ts
 configuration.ts
+docs/AgentActivity.md
+docs/AgentActivityEntry.md
+docs/AgentActivityList.md
+docs/AgentActivityListMetadata.md
+docs/AgentActivitySummary.md
+docs/AgentActivitySummaryList.md
+docs/AgentDeclared.md
 docs/Annotation.md
 docs/AnnotationList.md
 docs/AnnotationPostBody.md

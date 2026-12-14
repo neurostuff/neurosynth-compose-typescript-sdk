@@ -23,6 +23,80 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface AgentActivity {
+    'at'?: string | null;
+    'channel'?: AgentActivityChannelEnum;
+    'agent'?: AgentDeclared | null;
+    'tool'?: AgentDeclared | null;
+    'push_id'?: string | null;
+    'id'?: number;
+    'user_id'?: string;
+    'method'?: string;
+    'path'?: string;
+    'status'?: number;
+    'record_type'?: string | null;
+    'record_id'?: string | null;
+    /**
+     * the Auth0 application of the token (azp)
+     */
+    'client_id'?: string | null;
+    /**
+     * the on-behalf-of actor (act.sub), e.g. the MCP server
+     */
+    'actor'?: string | null;
+    'api_key_id'?: string | null;
+}
+
+export const AgentActivityChannelEnum = {
+    AgentApp: 'agent-app',
+    OnBehalfOf: 'on-behalf-of',
+    ApiKey: 'api-key',
+} as const;
+
+export type AgentActivityChannelEnum = typeof AgentActivityChannelEnum[keyof typeof AgentActivityChannelEnum];
+
+export interface AgentActivityEntry {
+    'at'?: string | null;
+    'channel'?: AgentActivityEntryChannelEnum;
+    'agent'?: AgentDeclared | null;
+    'tool'?: AgentDeclared | null;
+    'push_id'?: string | null;
+}
+
+export const AgentActivityEntryChannelEnum = {
+    AgentApp: 'agent-app',
+    OnBehalfOf: 'on-behalf-of',
+    ApiKey: 'api-key',
+} as const;
+
+export type AgentActivityEntryChannelEnum = typeof AgentActivityEntryChannelEnum[keyof typeof AgentActivityEntryChannelEnum];
+
+export interface AgentActivityList {
+    'results'?: Array<AgentActivity>;
+    'metadata'?: AgentActivityListMetadata;
+}
+export interface AgentActivityListMetadata {
+    'total_count'?: number;
+}
+export interface AgentActivitySummary {
+    'record_type'?: string;
+    'record_id'?: string;
+    'writes'?: number;
+    'pushes'?: number;
+    'first'?: AgentActivityEntry;
+    'last'?: AgentActivityEntry;
+}
+export interface AgentActivitySummaryList {
+    'results'?: Array<AgentActivitySummary>;
+}
+/**
+ * what the client said about itself; never verified
+ */
+export interface AgentDeclared {
+    'name'?: string;
+    'version'?: string | null;
+    'commit'?: string | null;
+}
 /**
  * a holder/reference to the annotation on neurostore
  */
@@ -1056,6 +1130,113 @@ export interface UserReturn {
  */
 export const ComposeApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * The writes made with your agent tokens and API keys, newest first: when, which record, the verified channel (agent-app, on-behalf-of or api-key) and the agent, tool and push the client declared in the Neurostore-Agent, Neurostore-Tool and Neurostore-Push headers. Only your own writes are listed.
+         * @summary List your agent activity
+         * @param {string} [recordType] the record\&#39;s collection, as in its path (e.g. projects, studies)
+         * @param {Array<string>} [recordId] one or more record ids
+         * @param {string} [pushId] the Neurostore-Push header the writes carried
+         * @param {number} [page] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        agentActivityGet: async (recordType?: string, recordId?: Array<string>, pushId?: string, page?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/agent-activity`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JSON-Web-Token required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (recordType !== undefined) {
+                localVarQueryParameter['record_type'] = recordType;
+            }
+
+            if (recordId) {
+                localVarQueryParameter['record_id'] = recordId;
+            }
+
+            if (pushId !== undefined) {
+                localVarQueryParameter['push_id'] = pushId;
+            }
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (pageSize !== undefined) {
+                localVarQueryParameter['page_size'] = pageSize;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * For each given record an agent or API key has written, the number of writes and pushes and the first and last write: when, the channel and the declared agent and tool. Records no agent wrote are left out. Readable without signing in.
+         * @summary Summarize agent activity on records
+         * @param {string} recordType 
+         * @param {Array<string>} recordId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        agentActivitySummariesGet: async (recordType: string, recordId: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'recordType' is not null or undefined
+            assertParamExists('agentActivitySummariesGet', 'recordType', recordType)
+            // verify required parameter 'recordId' is not null or undefined
+            assertParamExists('agentActivitySummariesGet', 'recordId', recordId)
+            const localVarPath = `/agent-activity-summaries`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JSON-Web-Token required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (recordType !== undefined) {
+                localVarQueryParameter['record_type'] = recordType;
+            }
+
+            if (recordId) {
+                localVarQueryParameter['record_id'] = recordId;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * list all runnable specification, studyset, annotation bundles
          * @summary GET a list of meta-analyses
@@ -3271,6 +3452,37 @@ export const ComposeApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ComposeApiAxiosParamCreator(configuration)
     return {
         /**
+         * The writes made with your agent tokens and API keys, newest first: when, which record, the verified channel (agent-app, on-behalf-of or api-key) and the agent, tool and push the client declared in the Neurostore-Agent, Neurostore-Tool and Neurostore-Push headers. Only your own writes are listed.
+         * @summary List your agent activity
+         * @param {string} [recordType] the record\&#39;s collection, as in its path (e.g. projects, studies)
+         * @param {Array<string>} [recordId] one or more record ids
+         * @param {string} [pushId] the Neurostore-Push header the writes carried
+         * @param {number} [page] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async agentActivityGet(recordType?: string, recordId?: Array<string>, pushId?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AgentActivityList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.agentActivityGet(recordType, recordId, pushId, page, pageSize, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ComposeApi.agentActivityGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * For each given record an agent or API key has written, the number of writes and pushes and the first and last write: when, the channel and the declared agent and tool. Records no agent wrote are left out. Readable without signing in.
+         * @summary Summarize agent activity on records
+         * @param {string} recordType 
+         * @param {Array<string>} recordId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async agentActivitySummariesGet(recordType: string, recordId: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AgentActivitySummaryList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.agentActivitySummariesGet(recordType, recordId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ComposeApi.agentActivitySummariesGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * list all runnable specification, studyset, annotation bundles
          * @summary GET a list of meta-analyses
          * @param {boolean} [nested] show nested component instead of id
@@ -3980,6 +4192,31 @@ export const ComposeApiFactory = function (configuration?: Configuration, basePa
     const localVarFp = ComposeApiFp(configuration)
     return {
         /**
+         * The writes made with your agent tokens and API keys, newest first: when, which record, the verified channel (agent-app, on-behalf-of or api-key) and the agent, tool and push the client declared in the Neurostore-Agent, Neurostore-Tool and Neurostore-Push headers. Only your own writes are listed.
+         * @summary List your agent activity
+         * @param {string} [recordType] the record\&#39;s collection, as in its path (e.g. projects, studies)
+         * @param {Array<string>} [recordId] one or more record ids
+         * @param {string} [pushId] the Neurostore-Push header the writes carried
+         * @param {number} [page] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        agentActivityGet(recordType?: string, recordId?: Array<string>, pushId?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<AgentActivityList> {
+            return localVarFp.agentActivityGet(recordType, recordId, pushId, page, pageSize, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * For each given record an agent or API key has written, the number of writes and pushes and the first and last write: when, the channel and the declared agent and tool. Records no agent wrote are left out. Readable without signing in.
+         * @summary Summarize agent activity on records
+         * @param {string} recordType 
+         * @param {Array<string>} recordId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        agentActivitySummariesGet(recordType: string, recordId: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<AgentActivitySummaryList> {
+            return localVarFp.agentActivitySummariesGet(recordType, recordId, options).then((request) => request(axios, basePath));
+        },
+        /**
          * list all runnable specification, studyset, annotation bundles
          * @summary GET a list of meta-analyses
          * @param {boolean} [nested] show nested component instead of id
@@ -4542,6 +4779,33 @@ export const ComposeApiFactory = function (configuration?: Configuration, basePa
  * ComposeApi - object-oriented interface
  */
 export class ComposeApi extends BaseAPI {
+    /**
+     * The writes made with your agent tokens and API keys, newest first: when, which record, the verified channel (agent-app, on-behalf-of or api-key) and the agent, tool and push the client declared in the Neurostore-Agent, Neurostore-Tool and Neurostore-Push headers. Only your own writes are listed.
+     * @summary List your agent activity
+     * @param {string} [recordType] the record\&#39;s collection, as in its path (e.g. projects, studies)
+     * @param {Array<string>} [recordId] one or more record ids
+     * @param {string} [pushId] the Neurostore-Push header the writes carried
+     * @param {number} [page] 
+     * @param {number} [pageSize] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public agentActivityGet(recordType?: string, recordId?: Array<string>, pushId?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
+        return ComposeApiFp(this.configuration).agentActivityGet(recordType, recordId, pushId, page, pageSize, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * For each given record an agent or API key has written, the number of writes and pushes and the first and last write: when, the channel and the declared agent and tool. Records no agent wrote are left out. Readable without signing in.
+     * @summary Summarize agent activity on records
+     * @param {string} recordType 
+     * @param {Array<string>} recordId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public agentActivitySummariesGet(recordType: string, recordId: Array<string>, options?: RawAxiosRequestConfig) {
+        return ComposeApiFp(this.configuration).agentActivitySummariesGet(recordType, recordId, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * list all runnable specification, studyset, annotation bundles
      * @summary GET a list of meta-analyses

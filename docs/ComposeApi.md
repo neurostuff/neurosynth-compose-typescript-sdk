@@ -4,6 +4,8 @@ All URIs are relative to *https://compose.neurosynth.org/api*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**agentActivityGet**](#agentactivityget) | **GET** /agent-activity | List your agent activity|
+|[**agentActivitySummariesGet**](#agentactivitysummariesget) | **GET** /agent-activity-summaries | Summarize agent activity on records|
 |[**metaAnalysesGet**](#metaanalysesget) | **GET** /meta-analyses | GET a list of meta-analyses|
 |[**metaAnalysesIdGet**](#metaanalysesidget) | **GET** /meta-analyses/{id} | GET meta-analysis information|
 |[**metaAnalysesIdPut**](#metaanalysesidput) | **PUT** /meta-analyses/{id} | Update a meta-analysis|
@@ -52,6 +54,123 @@ All URIs are relative to *https://compose.neurosynth.org/api*
 |[**usersIdGet**](#usersidget) | **GET** /users/{id} | Get User Info by User ID|
 |[**usersIdPut**](#usersidput) | **PUT** /users/{id} | Update User Information|
 |[**usersPost**](#userspost) | **POST** /users | Create A New User|
+
+# **agentActivityGet**
+> AgentActivityList agentActivityGet()
+
+The writes made with your agent tokens and API keys, newest first: when, which record, the verified channel (agent-app, on-behalf-of or api-key) and the agent, tool and push the client declared in the Neurostore-Agent, Neurostore-Tool and Neurostore-Push headers. Only your own writes are listed.
+
+### Example
+
+```typescript
+import {
+    ComposeApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ComposeApi(configuration);
+
+let recordType: string; //the record\'s collection, as in its path (e.g. projects, studies) (optional) (default to undefined)
+let recordId: Array<string>; //one or more record ids (optional) (default to undefined)
+let pushId: string; //the Neurostore-Push header the writes carried (optional) (default to undefined)
+let page: number; // (optional) (default to undefined)
+let pageSize: number; // (optional) (default to undefined)
+
+const { status, data } = await apiInstance.agentActivityGet(
+    recordType,
+    recordId,
+    pushId,
+    page,
+    pageSize
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **recordType** | [**string**] | the record\&#39;s collection, as in its path (e.g. projects, studies) | (optional) defaults to undefined|
+| **recordId** | **Array&lt;string&gt;** | one or more record ids | (optional) defaults to undefined|
+| **pushId** | [**string**] | the Neurostore-Push header the writes carried | (optional) defaults to undefined|
+| **page** | [**number**] |  | (optional) defaults to undefined|
+| **pageSize** | [**number**] |  | (optional) defaults to undefined|
+
+
+### Return type
+
+**AgentActivityList**
+
+### Authorization
+
+[JSON-Web-Token](../README.md#JSON-Web-Token)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **agentActivitySummariesGet**
+> AgentActivitySummaryList agentActivitySummariesGet()
+
+For each given record an agent or API key has written, the number of writes and pushes and the first and last write: when, the channel and the declared agent and tool. Records no agent wrote are left out. Readable without signing in.
+
+### Example
+
+```typescript
+import {
+    ComposeApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ComposeApi(configuration);
+
+let recordType: string; // (default to undefined)
+let recordId: Array<string>; // (default to undefined)
+
+const { status, data } = await apiInstance.agentActivitySummariesGet(
+    recordType,
+    recordId
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **recordType** | [**string**] |  | defaults to undefined|
+| **recordId** | **Array&lt;string&gt;** |  | defaults to undefined|
+
+
+### Return type
+
+**AgentActivitySummaryList**
+
+### Authorization
+
+[JSON-Web-Token](../README.md#JSON-Web-Token)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **metaAnalysesGet**
 > MetaAnalysisList metaAnalysesGet()
