@@ -1371,10 +1371,12 @@ export const ComposeApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary List meta-analysis results
          * @param {string} [metaAnalysisId] search for results with this meta-analysis id
+         * @param {number} [page] page of results
+         * @param {number} [pageSize] number of elements to return on a page
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        metaAnalysisResultsGet: async (metaAnalysisId?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        metaAnalysisResultsGet: async (metaAnalysisId?: string, page?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/meta-analysis-results`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1393,6 +1395,14 @@ export const ComposeApiAxiosParamCreator = function (configuration?: Configurati
 
             if (metaAnalysisId !== undefined) {
                 localVarQueryParameter['meta_analysis_id'] = metaAnalysisId;
+            }
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (pageSize !== undefined) {
+                localVarQueryParameter['page_size'] = pageSize;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -3374,11 +3384,13 @@ export const ComposeApiFp = function(configuration?: Configuration) {
          * 
          * @summary List meta-analysis results
          * @param {string} [metaAnalysisId] search for results with this meta-analysis id
+         * @param {number} [page] page of results
+         * @param {number} [pageSize] number of elements to return on a page
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async metaAnalysisResultsGet(metaAnalysisId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ResultList>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.metaAnalysisResultsGet(metaAnalysisId, options);
+        async metaAnalysisResultsGet(metaAnalysisId?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ResultList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.metaAnalysisResultsGet(metaAnalysisId, page, pageSize, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ComposeApi.metaAnalysisResultsGet']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -4062,11 +4074,13 @@ export const ComposeApiFactory = function (configuration?: Configuration, basePa
          * 
          * @summary List meta-analysis results
          * @param {string} [metaAnalysisId] search for results with this meta-analysis id
+         * @param {number} [page] page of results
+         * @param {number} [pageSize] number of elements to return on a page
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        metaAnalysisResultsGet(metaAnalysisId?: string, options?: RawAxiosRequestConfig): AxiosPromise<ResultList> {
-            return localVarFp.metaAnalysisResultsGet(metaAnalysisId, options).then((request) => request(axios, basePath));
+        metaAnalysisResultsGet(metaAnalysisId?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<ResultList> {
+            return localVarFp.metaAnalysisResultsGet(metaAnalysisId, page, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -4632,11 +4646,13 @@ export class ComposeApi extends BaseAPI {
      * 
      * @summary List meta-analysis results
      * @param {string} [metaAnalysisId] search for results with this meta-analysis id
+     * @param {number} [page] page of results
+     * @param {number} [pageSize] number of elements to return on a page
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public metaAnalysisResultsGet(metaAnalysisId?: string, options?: RawAxiosRequestConfig) {
-        return ComposeApiFp(this.configuration).metaAnalysisResultsGet(metaAnalysisId, options).then((request) => request(this.axios, this.basePath));
+    public metaAnalysisResultsGet(metaAnalysisId?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
+        return ComposeApiFp(this.configuration).metaAnalysisResultsGet(metaAnalysisId, page, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
