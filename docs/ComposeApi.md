@@ -58,7 +58,7 @@ All URIs are relative to *https://compose.neurosynth.org/api*
 # **agentActivityGet**
 > AgentActivityList agentActivityGet()
 
-The writes made with your agent tokens and API keys, newest first: when, which record, the verified channel (agent-app, on-behalf-of or api-key) and the agent, tool and push the client declared in the Neurostore-Agent, Neurostore-Tool and Neurostore-Push headers. Only your own writes are listed.
+Your writes, newest first: by default those made with your agent tokens and API keys, and with channel=browser those made in the browser. For each, when, which record, the verified channel (agent-app, on-behalf-of, api-key or browser) and the agent, tool and push the client declared in the Neurostore-Agent, Neurostore-Tool and Neurostore-Push headers. Only your own writes are listed.
 
 ### Example
 
@@ -74,6 +74,7 @@ const apiInstance = new ComposeApi(configuration);
 let recordType: string; //the record\'s collection, as in its path (e.g. projects, studies) (optional) (default to undefined)
 let recordId: Array<string>; //one or more record ids (optional) (default to undefined)
 let pushId: string; //the Neurostore-Push header the writes carried (optional) (default to undefined)
+let channel: Array<'agent-app' | 'on-behalf-of' | 'api-key' | 'browser'>; //the channels to list; without it, the agent channels (agent-app, on-behalf-of and api-key). browser is the user\'s own sign-in, as the website uses. (optional) (default to undefined)
 let page: number; // (optional) (default to undefined)
 let pageSize: number; // (optional) (default to undefined)
 
@@ -81,6 +82,7 @@ const { status, data } = await apiInstance.agentActivityGet(
     recordType,
     recordId,
     pushId,
+    channel,
     page,
     pageSize
 );
@@ -93,6 +95,7 @@ const { status, data } = await apiInstance.agentActivityGet(
 | **recordType** | [**string**] | the record\&#39;s collection, as in its path (e.g. projects, studies) | (optional) defaults to undefined|
 | **recordId** | **Array&lt;string&gt;** | one or more record ids | (optional) defaults to undefined|
 | **pushId** | [**string**] | the Neurostore-Push header the writes carried | (optional) defaults to undefined|
+| **channel** | **Array<&#39;agent-app&#39; &#124; &#39;on-behalf-of&#39; &#124; &#39;api-key&#39; &#124; &#39;browser&#39;>** | the channels to list; without it, the agent channels (agent-app, on-behalf-of and api-key). browser is the user\&#39;s own sign-in, as the website uses. | (optional) defaults to undefined|
 | **page** | [**number**] |  | (optional) defaults to undefined|
 | **pageSize** | [**number**] |  | (optional) defaults to undefined|
 
@@ -121,7 +124,7 @@ const { status, data } = await apiInstance.agentActivityGet(
 # **agentActivitySummariesGet**
 > AgentActivitySummaryList agentActivitySummariesGet()
 
-For each given record an agent or API key has written, the number of writes and pushes and the first and last write: when, the channel and the declared agent and tool. Records no agent wrote are left out. Readable without signing in.
+For each given record an agent or API key has written, the number of writes and pushes and the first and last write: when, the channel and the declared agent and tool. Browser writes are not counted, and records no agent wrote are left out. Readable without signing in.
 
 ### Example
 
