@@ -471,9 +471,13 @@ const configuration = new Configuration();
 const apiInstance = new ComposeApi(configuration);
 
 let metaAnalysisId: string; //search for results with this meta-analysis id (optional) (default to undefined)
+let page: number; //page of results (optional) (default to undefined)
+let pageSize: number; //number of elements to return on a page (optional) (default to undefined)
 
 const { status, data } = await apiInstance.metaAnalysisResultsGet(
-    metaAnalysisId
+    metaAnalysisId,
+    page,
+    pageSize
 );
 ```
 
@@ -482,6 +486,8 @@ const { status, data } = await apiInstance.metaAnalysisResultsGet(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **metaAnalysisId** | [**string**] | search for results with this meta-analysis id | (optional) defaults to undefined|
+| **page** | [**number**] | page of results | (optional) defaults to undefined|
+| **pageSize** | [**number**] | number of elements to return on a page | (optional) defaults to undefined|
 
 
 ### Return type
