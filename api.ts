@@ -241,6 +241,14 @@ export interface DecisionEdit {
      * who made the edit; served only to that person
      */
     'user_id'?: string | null;
+    /**
+     * the username of who made the edit
+     */
+    'username'?: string | null;
+    /**
+     * the verified channel of the request that recorded the edit: browser for the website (a person\'s edit), or an agent\'s. A tool learns only from a person\'s edits.
+     */
+    'channel'?: DecisionEditChannelEnum | null;
     'created_at'?: string;
 }
 
@@ -250,9 +258,17 @@ export const DecisionEditKindEnum = {
 } as const;
 
 export type DecisionEditKindEnum = typeof DecisionEditKindEnum[keyof typeof DecisionEditKindEnum];
+export const DecisionEditChannelEnum = {
+    Browser: 'browser',
+    AgentApp: 'agent-app',
+    OnBehalfOf: 'on-behalf-of',
+    ApiKey: 'api-key',
+} as const;
+
+export type DecisionEditChannelEnum = typeof DecisionEditChannelEnum[keyof typeof DecisionEditChannelEnum];
 
 /**
- * One change a person made to a decision a tool made. For kind study, item is {stub_id, pmid} and before/after are the record\'s place on the curation board ({column_id, column, exclusion_tag_id, exclusion}). For kind analysis, item is {analysis_id, study_id, column} and before/after are {included}. item, before and after are at most 2 KB each.
+ * One change a person made to a decision a tool made. For kind study, item is {stub_id, pmid} and before/after are the record\'s place on the curation board ({column_id, column, exclusion_tag_id, exclusion}). For kind analysis, item is {analysis_id, study_id, column, analysis_name, pmid} (the name and the study\'s PMID find the analysis again after its study is cloned) and before/after are {included}. item, before and after are at most 2 KB each.
  */
 export interface DecisionEditInput {
     'kind': DecisionEditInputKindEnum;

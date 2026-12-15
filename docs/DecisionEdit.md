@@ -14,6 +14,8 @@ Name | Type | Description | Notes
 **id** | **number** |  | [optional] [default to undefined]
 **project_id** | **string** |  | [optional] [default to undefined]
 **user_id** | **string** | who made the edit; served only to that person | [optional] [default to undefined]
+**username** | **string** | the username of who made the edit | [optional] [default to undefined]
+**channel** | **string** | the verified channel of the request that recorded the edit: browser for the website (a person\&#39;s edit), or an agent\&#39;s. A tool learns only from a person\&#39;s edits. | [optional] [default to undefined]
 **created_at** | **string** |  | [optional] [default to undefined]
 
 ## Example
@@ -31,6 +33,8 @@ const instance: DecisionEdit = {
     id,
     project_id,
     user_id,
+    username,
+    channel,
     created_at,
 };
 ```
