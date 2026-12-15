@@ -483,7 +483,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ComposeApi(configuration);
 
-let jobId: string; // (default to undefined)
+let jobId: string; //The job\'s opaque id, as returned in `job_id` when the job was submitted. (default to undefined)
 
 const { status, data } = await apiInstance.metaAnalysisJobsJobIdGet(
     jobId
@@ -494,7 +494,7 @@ const { status, data } = await apiInstance.metaAnalysisJobsJobIdGet(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **jobId** | [**string**] |  | defaults to undefined|
+| **jobId** | [**string**] | The job\&#39;s opaque id, as returned in &#x60;job_id&#x60; when the job was submitted. | defaults to undefined|
 
 
 ### Return type
@@ -593,9 +593,13 @@ const configuration = new Configuration();
 const apiInstance = new ComposeApi(configuration);
 
 let metaAnalysisId: string; //search for results with this meta-analysis id (optional) (default to undefined)
+let page: number; //page of results (optional) (default to undefined)
+let pageSize: number; //number of elements to return on a page (optional) (default to undefined)
 
 const { status, data } = await apiInstance.metaAnalysisResultsGet(
-    metaAnalysisId
+    metaAnalysisId,
+    page,
+    pageSize
 );
 ```
 
@@ -604,6 +608,8 @@ const { status, data } = await apiInstance.metaAnalysisResultsGet(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **metaAnalysisId** | [**string**] | search for results with this meta-analysis id | (optional) defaults to undefined|
+| **page** | [**number**] | page of results | (optional) defaults to undefined|
+| **pageSize** | [**number**] | number of elements to return on a page | (optional) defaults to undefined|
 
 
 ### Return type
