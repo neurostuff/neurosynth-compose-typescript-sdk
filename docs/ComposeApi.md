@@ -31,6 +31,8 @@ All URIs are relative to *https://compose.neurosynth.org/api*
 |[**neurovaultFilesIdPut**](#neurovaultfilesidput) | **PUT** /neurovault-files/{id} | |
 |[**neurovaultFilesPost**](#neurovaultfilespost) | **POST** /neurovault-files | |
 |[**projectsGet**](#projectsget) | **GET** /projects | Your GET endpoint|
+|[**projectsIdDecisionEditsGet**](#projectsiddecisioneditsget) | **GET** /projects/{id}/decision-edits | List a project\&#39;s decision edits|
+|[**projectsIdDecisionEditsPost**](#projectsiddecisioneditspost) | **POST** /projects/{id}/decision-edits | Record decision edits|
 |[**projectsIdDelete**](#projectsiddelete) | **DELETE** /projects/{id} | |
 |[**projectsIdGet**](#projectsidget) | **GET** /projects/{id} | Your GET endpoint|
 |[**projectsIdPut**](#projectsidput) | **PUT** /projects/{id} | |
@@ -1547,6 +1549,124 @@ const { status, data } = await apiInstance.projectsGet(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **projectsIdDecisionEditsGet**
+> DecisionEditList projectsIdDecisionEditsGet()
+
+The changes people made in Compose to decisions a tool made on this project (a study\'s place on the curation board, an analysis\'s inclusion in a meta-analysis), oldest first. The tool reads them before its next push, keeps them, and can learn from them. Only the project\'s owner and admins can read them.
+
+### Example
+
+```typescript
+import {
+    ComposeApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ComposeApi(configuration);
+
+let id: string; // (default to undefined)
+let kind: Array<'study' | 'analysis'>; //only edits of these kinds (optional) (default to undefined)
+let since: string; //only edits made after this time (optional) (default to undefined)
+let page: number; // (optional) (default to undefined)
+let pageSize: number; // (optional) (default to undefined)
+
+const { status, data } = await apiInstance.projectsIdDecisionEditsGet(
+    id,
+    kind,
+    since,
+    page,
+    pageSize
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **id** | [**string**] |  | defaults to undefined|
+| **kind** | **Array<&#39;study&#39; &#124; &#39;analysis&#39;>** | only edits of these kinds | (optional) defaults to undefined|
+| **since** | [**string**] | only edits made after this time | (optional) defaults to undefined|
+| **page** | [**number**] |  | (optional) defaults to undefined|
+| **pageSize** | [**number**] |  | (optional) defaults to undefined|
+
+
+### Return type
+
+**DecisionEditList**
+
+### Authorization
+
+[JSON-Web-Token](../README.md#JSON-Web-Token)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **projectsIdDecisionEditsPost**
+> DecisionEditList projectsIdDecisionEditsPost(projectsIdDecisionEditsPostRequest)
+
+Records changes a person made to decisions a tool made on this project, as the website does when the tool keeps edits (provenance.managed.keeps is \"edits\"). The server stamps who and when. Records are never changed or deleted: withdrawing an edit is a later edit back to the tool\'s value. Only the project\'s owner and admins can record them.
+
+### Example
+
+```typescript
+import {
+    ComposeApi,
+    Configuration,
+    ProjectsIdDecisionEditsPostRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ComposeApi(configuration);
+
+let id: string; // (default to undefined)
+let projectsIdDecisionEditsPostRequest: ProjectsIdDecisionEditsPostRequest; //
+
+const { status, data } = await apiInstance.projectsIdDecisionEditsPost(
+    id,
+    projectsIdDecisionEditsPostRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **projectsIdDecisionEditsPostRequest** | **ProjectsIdDecisionEditsPostRequest**|  | |
+| **id** | [**string**] |  | defaults to undefined|
+
+
+### Return type
+
+**DecisionEditList**
+
+### Authorization
+
+[JSON-Web-Token](../README.md#JSON-Web-Token)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | The recorded edits |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

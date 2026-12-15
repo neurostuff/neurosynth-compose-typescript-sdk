@@ -222,6 +222,64 @@ export interface Corrector {
      */
     'args'?: object;
 }
+export interface DecisionEdit {
+    'kind': DecisionEditKindEnum;
+    'item': { [key: string]: any; };
+    'before'?: { [key: string]: any; } | null;
+    'after': { [key: string]: any; };
+    /**
+     * the tool whose decision this changes, as provenance.managed.by names it
+     */
+    'decided_by'?: string | null;
+    /**
+     * the person\'s reason, if they gave one
+     */
+    'note'?: string | null;
+    'id'?: number;
+    'project_id'?: string;
+    /**
+     * who made the edit; served only to that person
+     */
+    'user_id'?: string | null;
+    'created_at'?: string;
+}
+
+export const DecisionEditKindEnum = {
+    Study: 'study',
+    Analysis: 'analysis',
+} as const;
+
+export type DecisionEditKindEnum = typeof DecisionEditKindEnum[keyof typeof DecisionEditKindEnum];
+
+/**
+ * One change a person made to a decision a tool made. For kind study, item is {stub_id, pmid} and before/after are the record\'s place on the curation board ({column_id, column, exclusion_tag_id, exclusion}). For kind analysis, item is {analysis_id, study_id, column} and before/after are {included}. item, before and after are at most 2 KB each.
+ */
+export interface DecisionEditInput {
+    'kind': DecisionEditInputKindEnum;
+    'item': { [key: string]: any; };
+    'before'?: { [key: string]: any; } | null;
+    'after': { [key: string]: any; };
+    /**
+     * the tool whose decision this changes, as provenance.managed.by names it
+     */
+    'decided_by'?: string | null;
+    /**
+     * the person\'s reason, if they gave one
+     */
+    'note'?: string | null;
+}
+
+export const DecisionEditInputKindEnum = {
+    Study: 'study',
+    Analysis: 'analysis',
+} as const;
+
+export type DecisionEditInputKindEnum = typeof DecisionEditInputKindEnum[keyof typeof DecisionEditInputKindEnum];
+
+export interface DecisionEditList {
+    'results'?: Array<DecisionEdit>;
+    'metadata'?: AgentActivityListMetadata;
+}
 /**
  * the specification for the function/class running the meta-analysis
  */
@@ -693,6 +751,9 @@ export type ProjectReturnTypeEnum = typeof ProjectReturnTypeEnum[keyof typeof Pr
  */
 export type ProjectTags = Array<Tag> | Array<string>;
 
+export interface ProjectsIdDecisionEditsPostRequest {
+    'edits': Array<DecisionEditInput>;
+}
 export interface ReadOnly {
     /**
      * the identifier for the resource.
@@ -2374,6 +2435,109 @@ export const ComposeApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * The changes people made in Compose to decisions a tool made on this project (a study\'s place on the curation board, an analysis\'s inclusion in a meta-analysis), oldest first. The tool reads them before its next push, keeps them, and can learn from them. Only the project\'s owner and admins can read them.
+         * @summary List a project\'s decision edits
+         * @param {string} id 
+         * @param {Array<ProjectsIdDecisionEditsGetKindEnum>} [kind] only edits of these kinds
+         * @param {string} [since] only edits made after this time
+         * @param {number} [page] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectsIdDecisionEditsGet: async (id: string, kind?: Array<ProjectsIdDecisionEditsGetKindEnum>, since?: string, page?: number, pageSize?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('projectsIdDecisionEditsGet', 'id', id)
+            const localVarPath = `/projects/{id}/decision-edits`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JSON-Web-Token required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (kind) {
+                localVarQueryParameter['kind'] = kind;
+            }
+
+            if (since !== undefined) {
+                localVarQueryParameter['since'] = (since as any instanceof Date) ?
+                    (since as any).toISOString() :
+                    since;
+            }
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (pageSize !== undefined) {
+                localVarQueryParameter['page_size'] = pageSize;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Records changes a person made to decisions a tool made on this project, as the website does when the tool keeps edits (provenance.managed.keeps is \"edits\"). The server stamps who and when. Records are never changed or deleted: withdrawing an edit is a later edit back to the tool\'s value. Only the project\'s owner and admins can record them.
+         * @summary Record decision edits
+         * @param {string} id 
+         * @param {ProjectsIdDecisionEditsPostRequest} projectsIdDecisionEditsPostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectsIdDecisionEditsPost: async (id: string, projectsIdDecisionEditsPostRequest: ProjectsIdDecisionEditsPostRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('projectsIdDecisionEditsPost', 'id', id)
+            // verify required parameter 'projectsIdDecisionEditsPostRequest' is not null or undefined
+            assertParamExists('projectsIdDecisionEditsPost', 'projectsIdDecisionEditsPostRequest', projectsIdDecisionEditsPostRequest)
+            const localVarPath = `/projects/{id}/decision-edits`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JSON-Web-Token required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(projectsIdDecisionEditsPostRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary 
          * @param {string} id 
@@ -3856,6 +4020,37 @@ export const ComposeApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * The changes people made in Compose to decisions a tool made on this project (a study\'s place on the curation board, an analysis\'s inclusion in a meta-analysis), oldest first. The tool reads them before its next push, keeps them, and can learn from them. Only the project\'s owner and admins can read them.
+         * @summary List a project\'s decision edits
+         * @param {string} id 
+         * @param {Array<ProjectsIdDecisionEditsGetKindEnum>} [kind] only edits of these kinds
+         * @param {string} [since] only edits made after this time
+         * @param {number} [page] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async projectsIdDecisionEditsGet(id: string, kind?: Array<ProjectsIdDecisionEditsGetKindEnum>, since?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecisionEditList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectsIdDecisionEditsGet(id, kind, since, page, pageSize, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ComposeApi.projectsIdDecisionEditsGet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Records changes a person made to decisions a tool made on this project, as the website does when the tool keeps edits (provenance.managed.keeps is \"edits\"). The server stamps who and when. Records are never changed or deleted: withdrawing an edit is a later edit back to the tool\'s value. Only the project\'s owner and admins can record them.
+         * @summary Record decision edits
+         * @param {string} id 
+         * @param {ProjectsIdDecisionEditsPostRequest} projectsIdDecisionEditsPostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async projectsIdDecisionEditsPost(id: string, projectsIdDecisionEditsPostRequest: ProjectsIdDecisionEditsPostRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecisionEditList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.projectsIdDecisionEditsPost(id, projectsIdDecisionEditsPostRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ComposeApi.projectsIdDecisionEditsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 
          * @summary 
          * @param {string} id 
@@ -4518,6 +4713,31 @@ export const ComposeApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.projectsGet(page, pageSize, name, search, description, sort, desc, userId, includeProvenance, tag, excludeTag, options).then((request) => request(axios, basePath));
         },
         /**
+         * The changes people made in Compose to decisions a tool made on this project (a study\'s place on the curation board, an analysis\'s inclusion in a meta-analysis), oldest first. The tool reads them before its next push, keeps them, and can learn from them. Only the project\'s owner and admins can read them.
+         * @summary List a project\'s decision edits
+         * @param {string} id 
+         * @param {Array<ProjectsIdDecisionEditsGetKindEnum>} [kind] only edits of these kinds
+         * @param {string} [since] only edits made after this time
+         * @param {number} [page] 
+         * @param {number} [pageSize] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectsIdDecisionEditsGet(id: string, kind?: Array<ProjectsIdDecisionEditsGetKindEnum>, since?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig): AxiosPromise<DecisionEditList> {
+            return localVarFp.projectsIdDecisionEditsGet(id, kind, since, page, pageSize, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Records changes a person made to decisions a tool made on this project, as the website does when the tool keeps edits (provenance.managed.keeps is \"edits\"). The server stamps who and when. Records are never changed or deleted: withdrawing an edit is a later edit back to the tool\'s value. Only the project\'s owner and admins can record them.
+         * @summary Record decision edits
+         * @param {string} id 
+         * @param {ProjectsIdDecisionEditsPostRequest} projectsIdDecisionEditsPostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        projectsIdDecisionEditsPost(id: string, projectsIdDecisionEditsPostRequest: ProjectsIdDecisionEditsPostRequest, options?: RawAxiosRequestConfig): AxiosPromise<DecisionEditList> {
+            return localVarFp.projectsIdDecisionEditsPost(id, projectsIdDecisionEditsPostRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary 
          * @param {string} id 
@@ -5136,6 +5356,33 @@ export class ComposeApi extends BaseAPI {
     }
 
     /**
+     * The changes people made in Compose to decisions a tool made on this project (a study\'s place on the curation board, an analysis\'s inclusion in a meta-analysis), oldest first. The tool reads them before its next push, keeps them, and can learn from them. Only the project\'s owner and admins can read them.
+     * @summary List a project\'s decision edits
+     * @param {string} id 
+     * @param {Array<ProjectsIdDecisionEditsGetKindEnum>} [kind] only edits of these kinds
+     * @param {string} [since] only edits made after this time
+     * @param {number} [page] 
+     * @param {number} [pageSize] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public projectsIdDecisionEditsGet(id: string, kind?: Array<ProjectsIdDecisionEditsGetKindEnum>, since?: string, page?: number, pageSize?: number, options?: RawAxiosRequestConfig) {
+        return ComposeApiFp(this.configuration).projectsIdDecisionEditsGet(id, kind, since, page, pageSize, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Records changes a person made to decisions a tool made on this project, as the website does when the tool keeps edits (provenance.managed.keeps is \"edits\"). The server stamps who and when. Records are never changed or deleted: withdrawing an edit is a later edit back to the tool\'s value. Only the project\'s owner and admins can record them.
+     * @summary Record decision edits
+     * @param {string} id 
+     * @param {ProjectsIdDecisionEditsPostRequest} projectsIdDecisionEditsPostRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public projectsIdDecisionEditsPost(id: string, projectsIdDecisionEditsPostRequest: ProjectsIdDecisionEditsPostRequest, options?: RawAxiosRequestConfig) {
+        return ComposeApiFp(this.configuration).projectsIdDecisionEditsPost(id, projectsIdDecisionEditsPostRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * 
      * @summary 
      * @param {string} id 
@@ -5440,6 +5687,11 @@ export const AgentActivityGetChannelEnum = {
     Browser: 'browser',
 } as const;
 export type AgentActivityGetChannelEnum = typeof AgentActivityGetChannelEnum[keyof typeof AgentActivityGetChannelEnum];
+export const ProjectsIdDecisionEditsGetKindEnum = {
+    Study: 'study',
+    Analysis: 'analysis',
+} as const;
+export type ProjectsIdDecisionEditsGetKindEnum = typeof ProjectsIdDecisionEditsGetKindEnum[keyof typeof ProjectsIdDecisionEditsGetKindEnum];
 
 
 /**

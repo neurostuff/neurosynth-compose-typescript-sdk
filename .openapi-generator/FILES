@@ -21,6 +21,9 @@ docs/AnnotationSnapshotSummary.md
 docs/AnnotationUpdate.md
 docs/ComposeApi.md
 docs/Corrector.md
+docs/DecisionEdit.md
+docs/DecisionEditInput.md
+docs/DecisionEditList.md
 docs/DefaultApi.md
 docs/Estimator.md
 docs/MetaAnalysesGet400Response.md
@@ -54,6 +57,7 @@ docs/ProjectList.md
 docs/ProjectMetaAnalyses.md
 docs/ProjectReturn.md
 docs/ProjectTags.md
+docs/ProjectsIdDecisionEditsPostRequest.md
 docs/ReadOnly.md
 docs/Result.md
 docs/ResultInit.md
